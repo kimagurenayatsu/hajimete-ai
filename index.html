@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>はじめてのAI　正しく知って、かしこく活用</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">AI</span>
+        <div>
+          <h1 class="site-title">はじめてのAI</h1>
+          <p class="site-sub">正しく知って、かしこく活用</p>
+        </div>
+      </div>
+      <div class="meter-wrap" aria-label="進みメーター">
+        <div class="meter-text"><span id="progress-label">0 / 0</span></div>
+        <div class="meter-track">
+          <div id="progress-fill" class="meter-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="step-nav" id="step-nav" aria-label="テーマ一覧"></nav>
+
+    <main id="app" class="stage" aria-live="polite"></main>
+
+    <footer class="resume-bar">
+      <div class="resume-copy">
+        <strong>続きから再開するURL</strong>
+        <span id="resume-status" class="muted">メモに貼っておくと別の画面でも再開できます</span>
+      </div>
+      <div class="resume-actions">
+        <input id="resume-url" type="text" readonly aria-label="再開用URL" />
+        <button id="copy-url-btn" type="button" class="btn btn-secondary">URLをコピー</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
