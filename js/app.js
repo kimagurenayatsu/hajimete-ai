@@ -224,10 +224,32 @@ function renderLesson(app) {
 
   if (screen.type === "checklist") {
     const doneSet = state.checkedItems[keyPrefix] || [];
+    if (screen.hasImage) {
+      bodyHtml += `<div class="check-img-box"><img src="images/photo-check.png" alt="写真の写り込みチェック例"></div>`;
+    }
     bodyHtml += `<div class="chip-grid">${screen.items.map((item, idx) => {
       const done = doneSet.includes(idx);
       return `<button type="button" class="chip-btn ${done ? "is-done" : ""}" data-cidx="${idx}">${done ? "✓ " : ""}${item}</button>`;
     }).join("")}</div>`;
+  }
+
+  if (screen.type === "redact") {
+    const doneSet = state.checkedItems[keyPrefix] || [];
+    const totalTargets = (screen.segments || []).filter((seg) => seg.redactId !== undefined).length;
+    const allHidden = totalTargets > 0 && doneSet.length >= totalTargets;
+
+    bodyHtml += `
+      <div class="redact-letter">
+        ${(screen.segments || []).map((seg) => {
+          if (seg.redactId === undefined) return seg.text;
+          const hidden = doneSet.includes(seg.redactId);
+          return `<button type="button" class="redact-target ${hidden ? "is-hidden" : ""}" data-ridx="${seg.redactId}" aria-pressed="${hidden}">${hidden ? (seg.mask || "████") : seg.text}</button>`;
+        }).join("")}
+      </div>
+      <p class="redact-status ${allHidden ? "is-complete" : ""}">
+        ${allHidden ? "◎ 3箇所すべて隠せました！このままなら安心して相談できます。" : `隠した数：${doneSet.length} / ${totalTargets}`}
+      </p>
+    `;
   }
 
   if (screen.type === "prompt-copy") {
@@ -297,6 +319,15 @@ function renderLesson(app) {
   app.querySelectorAll("[data-cidx]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.cidx);
+      const curr = state.checkedItems[keyPrefix] || [];
+      state.checkedItems[keyPrefix] = curr.includes(idx) ? curr.filter((x) => x !== idx) : [...curr, idx];
+      render();
+    });
+  });
+
+  app.querySelectorAll("[data-ridx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.ridx);
       const curr = state.checkedItems[keyPrefix] || [];
       state.checkedItems[keyPrefix] = curr.includes(idx) ? curr.filter((x) => x !== idx) : [...curr, idx];
       render();
