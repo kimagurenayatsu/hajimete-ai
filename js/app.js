@@ -72,7 +72,11 @@ function serviceCard(s, head, lead) {
   `;
 }
 
+// テーマの並びが変わっても続きから開けるように、番号ではなくidも記録する
+const OLD_LESSON_ORDER = ["safety-1", "safety-2", "safety-3", "copyright", "what-is-ai", "diagnosis", "diagnosis"];
+
 function encodeStateToUrl() {
+  state.lessonId = data.lessons[state.lessonIndex]?.id;
   const compact = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
   const url = new URL(window.location.href);
   url.searchParams.set("s", compact);
@@ -99,7 +103,8 @@ function restoreState() {
   state.answers = { q1, q2, q3: q3 === "D" ? "C" : q3, priority };
   delete state.surveyIndex;
   delete state.returnToDiagnosis;
-  state.lessonIndex = Math.min(state.lessonIndex, data.lessons.length - 1);
+  const lessonId = state.lessonId || (state.phase === "lesson" ? OLD_LESSON_ORDER[state.lessonIndex] : null);
+  state.lessonIndex = Math.max(data.lessons.findIndex((l) => l.id === lessonId), 0);
   state.screenIndex = Math.min(state.screenIndex, screensOf(data.lessons[state.lessonIndex]).length - 1);
 }
 
