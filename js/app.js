@@ -11,6 +11,9 @@ function sendCount(params) {
   try {
     if (window.location.hostname !== "kimagurenayatsu.github.io") return;
     if (navigator.webdriver) return;
+    let off = false; // 作者の端末は数えない（AI道具箱の ?count=off で印を付ける）
+    try { off = localStorage.getItem("skipgc") === "t"; } catch (e) { /* 読めないときは、ふつうに数える */ }
+    if (off) return;
     const url = new URL(COUNT_URL);
     Object.entries(params).forEach(([key, value]) => { if (value) url.searchParams.set(key, value); });
     url.searchParams.set("rnd", Math.random().toString(36).slice(2));
