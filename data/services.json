@@ -1,1 +1,50 @@
-[{"company":"OpenAI","freeBadge":"まずは無料で十分！","id":"chatgpt","name":"ChatGPT","pricingDetail":"無料プランあり（回数制限あり）／ Go：月1,400円（広告が出る場合あり）／ Plus：月3,000円","reason":"料理の相談からちょっとした調べものまで何でもこなせる万能タイプです。はじめてでも迷わず使えます。","tagline":"迷ったらコレの万能タイプ。献立・調べもの・画像まで幅広く対応。"},{"company":"Google","freeBadge":"まずは無料で十分！","id":"gemini","name":"Gemini","pricingDetail":"無料プランあり（回数制限あり）／ AI Plus：月725円（400GB）／ AI Pro：月2,900円（5TB）","reason":"スマホやGmailなど、いつものGoogleの道具と自然になじむのが強みです。容量を増やしたいときも手頃です。","tagline":"Googleと相性ばつぐん。Gmailやスマホの普段使いになじむ。"},{"company":"Anthropic","freeBadge":"まずは無料で十分！","id":"claude","name":"Claude","pricingDetail":"無料プランあり（回数制限あり）／ Pro：月20ドル＋税（日本は税込22ドル。円の額は為替で変わります）","reason":"ていねいで自然な文章づくりや、長い文章をわかりやすくまとめるのが大得意です。","tagline":"ていねいな文章が得意。長い文章のまとめや落ち着いた対話に。"},{"company":"Microsoft","freeBadge":"まずは無料で十分！","id":"copilot","name":"Copilot","pricingDetail":"無料プランあり／ M365 Personal：月2,130円（1TB）／ M365 Premium：月3,200円","reason":"パソコンのWordやExcelと一緒に使えるのがいちばんの強みです。普段の作業の延長で取り入れられます。","tagline":"Officeと一緒に使える。WordやExcel作業の強い味方。"},{"company":"Meta","freeBadge":"まずは無料で十分！","id":"muse","name":"Muse","pricingDetail":"無料プランあり（週ごとの上限あり）／ Power：月20ドル（日本ではWeb申し込みが月2,799円、アプリが月3,499円の目安）","reason":"メールの整理や毎日の予定・用事をまとめて手伝ってくれる頼もしいタイプです。","tagline":"予定や用事もおまかせ。メール整理や日常のタスクをこなす。"}]
+[
+  {
+    "company": "OpenAI",
+    "freeBadge": "まずは無料で十分！",
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "pricingDetail": "無料プランあり（回数制限あり）／ Go：月1,400円（広告が出る場合あり）／ Plus：月3,000円",
+    "reason": "料理の相談からちょっとした調べものまで何でもこなせる万能タイプです。はじめてでも迷わず使えます。",
+    "tagline": "迷ったらコレの万能タイプ。献立・調べもの・画像まで幅広く対応。"
+  },
+  {
+    "company": "Google",
+    "freeBadge": "まずは無料で十分！",
+    "id": "gemini",
+    "name": "Gemini",
+    "pricingDetail": "無料プランあり（回数制限あり）／ AI Plus：月725円（400GB）／ AI Pro：月2,900円（5TB）",
+    "reason": "スマホやGmailなど、いつものGoogleの道具と自然になじむのが強みです。容量を増やしたいときも手頃です。",
+    "tagline": "Googleと相性ばつぐん。Gmailやスマホの普段使いになじむ。",
+    "note": "Gmailの中で使う機能などは、有料プランが必要な場合があります。"
+  },
+  {
+    "company": "Anthropic",
+    "freeBadge": "まずは無料で十分！",
+    "id": "claude",
+    "name": "Claude",
+    "pricingDetail": "無料プランあり（回数制限あり）／ Pro：月20ドル＋税（日本は税込22ドル。円の額は為替で変わります）",
+    "reason": "ていねいで自然な文章づくりや、長い文章をわかりやすくまとめるのが大得意です。",
+    "tagline": "ていねいな文章が得意。長い文章のまとめや落ち着いた対話に。"
+  },
+  {
+    "company": "Microsoft",
+    "freeBadge": "まずは無料で十分！",
+    "id": "copilot",
+    "name": "Copilot",
+    "pricingDetail": "無料プランあり／ M365 Personal：月2,130円（1TB）／ M365 Premium：月3,200円",
+    "reason": "パソコンのWordやExcelと一緒に使えるのがいちばんの強みです。普段の作業の延長で取り入れられます。",
+    "tagline": "Officeと一緒に使える。WordやExcel作業の強い味方。",
+    "note": "WordやExcelの中で使うには、有料プランが必要です。無料版は、専用の画面で相談できます。"
+  },
+  {
+    "company": "Meta",
+    "freeBadge": "まずは無料で十分！",
+    "id": "muse",
+    "name": "Muse",
+    "pricingDetail": "無料プランあり（週ごとの上限あり）／ Power：月20ドル（日本ではWeb申し込みが月2,799円、アプリが月3,499円の目安）",
+    "reason": "メールの整理や毎日の予定・用事をまとめて手伝ってくれる頼もしいタイプです。",
+    "tagline": "予定や用事もおまかせ。メール整理や日常のタスクをこなす。",
+    "note": "メールや予定とつなぐときは、今の用事に必要な許可だけにしましょう。"
+  }
+]

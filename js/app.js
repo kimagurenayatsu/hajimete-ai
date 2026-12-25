@@ -3,9 +3,7 @@ const STORAGE_KEY = "hajimete_ai_state_v1";
 function initialState() {
   return {
     phase: "survey", // "survey" | "skip-choice" | "lesson"
-    answers: { q1: null, q2: null, q3: null, q4: null },
-    surveyIndex: 0,
-    returnToDiagnosis: false,
+    answers: { q1: null, q2: null, q3: null, priority: null },
     skippedIds: [],
     lessonIndex: 0,
     screenIndex: 0,
@@ -20,28 +18,58 @@ const state = initialState();
 
 let data = { lessons: [], services: [], survey: { questions: [] } };
 
-function scoreServices(answers) {
-  const scores = { chatgpt: 0, gemini: 0, claude: 0, copilot: 0, muse: 0 };
+// 手伝ってほしいこと（q2）と、ふだん使うもの（q3）ごとの相性。10がいちばん合う
+const USE_FIT = {
+  A: { chatgpt: 10, gemini: 9 },
+  B: { claude: 10, chatgpt: 7, gemini: 5 },
+  C: { copilot: 10, chatgpt: 5, gemini: 4 },
+  D: { muse: 10, gemini: 6, chatgpt: 4 }
+};
+const TOOL_FIT = {
+  A: { gemini: 10 },
+  B: { copilot: 10 },
+  C: {}
+};
 
-  if (answers.q2 === "A") { scores.chatgpt += 2; scores.gemini += 2; }
-  if (answers.q2 === "B") { scores.claude += 3; scores.chatgpt += 1; }
-  if (answers.q2 === "C") { scores.copilot += 4; }
-  if (answers.q2 === "D") { scores.muse += 5; scores.gemini += 1; }
-
-  if (answers.q3 === "A") { scores.gemini += 3; scores.chatgpt += 1; }
-  if (answers.q3 === "B") { scores.copilot += 3; scores.claude += 1; }
-  if (answers.q3 === "C") { scores.chatgpt += 2; scores.gemini += 1; }
-  if (answers.q3 === "D") { scores.chatgpt += 2; }
-
-  if (answers.q4 === "A") { scores.chatgpt += 1; scores.gemini += 1; }
-  if (answers.q4 === "B") { scores.gemini += 2; scores.chatgpt += 1; }
-
+function rankServices(answers) {
+  const use = USE_FIT[answers.q2] || {};
+  const tool = TOOL_FIT[answers.q3] || {};
+  // 「いちばん大事にしたいこと」で選んだほうを3倍重く見る
+  const toolFirst = answers.q3 !== "C" && answers.priority === "tool";
+  const score = (id) => (use[id] || 0) * (toolFirst ? 1 : 3) + (tool[id] || 0) * (toolFirst ? 3 : 1);
   const order = ["chatgpt", "gemini", "claude", "copilot", "muse"];
-  return [...data.services].sort((a, b) => {
-    const diff = (scores[b.id] || 0) - (scores[a.id] || 0);
-    if (diff !== 0) return diff;
-    return order.indexOf(a.id) - order.indexOf(b.id);
-  });
+  return [...data.services].sort((a, b) =>
+    score(b.id) - score(a.id) || order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+// おすすめの理由になった答えを「」でつなぐ
+function matchedAnswers(id) {
+  const label = (qid) => {
+    const ask = data.lessons.flatMap((l) => l.screens).find((sc) => sc.qid === qid);
+    return ask.options.find((opt) => opt.value === state.answers[qid])?.short;
+  };
+  const picked = [];
+  if ((USE_FIT[state.answers.q2]?.[id] || 0) >= 9) picked.push(label("q2"));
+  if ((TOOL_FIT[state.answers.q3]?.[id] || 0) >= 9) picked.push(label("q3"));
+  return picked.map((text) => `「${text}」`).join("と");
+}
+
+// ふだん使うものが決まっていない人には、どちらを大事にするかは聞かない
+function screensOf(lesson) {
+  return lesson.screens.filter((sc) => !(sc.qid === "priority" && state.answers.q3 === "C"));
+}
+
+function serviceCard(s, head, lead) {
+  const open = !!state.openDetails[s.id];
+  return `
+    ${head}
+    <p style="margin:8px 0;">${lead}</p>
+    ${s.note ? `<p class="muted" style="margin:8px 0;">${s.note}</p>` : ""}
+    <button type="button" class="btn btn-secondary" data-detail="${s.id}">
+      ${open ? "料金を閉じる" : "もっとくわしく見る（料金）"}
+    </button>
+    ${open ? `<div class="detail-panel">${s.pricingDetail}</div>` : ""}
+  `;
 }
 
 function encodeStateToUrl() {
@@ -61,21 +89,24 @@ function restoreState() {
     if (rawParam) {
       const parsed = JSON.parse(decodeURIComponent(escape(atob(rawParam))));
       Object.assign(state, parsed);
-      return;
+    } else {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) Object.assign(state, JSON.parse(saved));
     }
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) Object.assign(state, JSON.parse(saved));
   } catch (_) {}
-}
-
-function firstUnanswered() {
-  return data.survey.questions.findIndex((q) => !state.answers[q.id]);
+  // 以前の版で保存したURLや記録も、今の構成で開けるようにする
+  const { q1 = null, q2 = null, q3 = null, priority = null } = state.answers || {};
+  state.answers = { q1, q2, q3: q3 === "D" ? "C" : q3, priority };
+  delete state.surveyIndex;
+  delete state.returnToDiagnosis;
+  state.lessonIndex = Math.min(state.lessonIndex, data.lessons.length - 1);
+  state.screenIndex = Math.min(state.screenIndex, screensOf(data.lessons[state.lessonIndex]).length - 1);
 }
 
 function isLastScreen() {
   const lesson = data.lessons[state.lessonIndex];
   if (!lesson) return false;
-  if (state.screenIndex < lesson.screens.length - 1) return false;
+  if (state.screenIndex < screensOf(lesson).length - 1) return false;
   let next = state.lessonIndex + 1;
   while (next < data.lessons.length && state.skippedIds.includes(data.lessons[next].id)) next += 1;
   return next >= data.lessons.length;
@@ -95,7 +126,6 @@ function renderNav() {
     btn.disabled = skipped;
     btn.addEventListener("click", () => {
       state.phase = "lesson";
-      state.returnToDiagnosis = false;
       state.lessonIndex = idx;
       state.screenIndex = 0;
       render();
@@ -117,65 +147,49 @@ function renderProgress() {
   document.getElementById("progress-fill").style.width = `${(Math.max(current, 0) / total) * 100}%`;
 }
 
-function renderSurvey(app) {
-  const questions = data.survey.questions;
-  const index = Math.min(state.surveyIndex, questions.length - 1);
-  const q = questions[index];
-  const answered = !!state.answers[q.id];
-  app.innerHTML = `
-    <span class="eyebrow">最初のアンケート（${index + 1} / ${questions.length}）</span>
-    ${index === 0 ? `<p class="lead">あなたに合う進め方とAIを見つけます。4つの質問にタップで答えてください。</p>` : ""}
-    <h2 class="card-title">${q.title}</h2>
+function optionButtons(options, qid) {
+  return `
     <div class="option-list">
-      ${q.options.map((opt) => `
-        <button type="button" class="option-btn ${state.answers[q.id] === opt.value ? "is-selected" : ""}"
-          data-qid="${q.id}" data-val="${opt.value}">
-          ${opt.value}：${opt.label}
-        </button>
+      ${options.map((opt) => `
+        <button type="button" class="option-btn ${state.answers[qid] === opt.value ? "is-selected" : ""}"
+          data-qid="${qid}" data-val="${opt.value}">${opt.label}</button>
       `).join("")}
     </div>
-    <div class="nav-actions">
-      ${index > 0 ? `<button type="button" id="survey-prev" class="btn btn-secondary">← もどる</button>` : "<span></span>"}
-      <button type="button" id="survey-next" class="btn btn-primary" ${answered ? "" : "disabled"}>${answered ? "次へ進む →" : "1つ選んでください"}</button>
-    </div>
   `;
+}
 
-  app.querySelectorAll(".option-btn").forEach((btn) => {
+function bindOptionButtons(app) {
+  app.querySelectorAll("[data-qid]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.answers[btn.dataset.qid] = btn.dataset.val;
       render();
     });
   });
+}
 
-  document.getElementById("survey-prev")?.addEventListener("click", () => {
-    state.surveyIndex = index - 1;
-    render();
-  });
+function renderSurvey(app) {
+  const q = data.survey.questions[0];
+  const answered = !!state.answers[q.id];
+  app.innerHTML = `
+    <span class="eyebrow">最初の質問</span>
+    <p class="lead">あなたに合う進め方にします。1つだけ教えてください。</p>
+    <h2 class="card-title">${q.title}</h2>
+    ${optionButtons(q.options, q.id)}
+    <div class="nav-actions">
+      <span></span>
+      <button type="button" id="survey-next" class="btn btn-primary" ${answered ? "" : "disabled"}>${answered ? "次へ進む →" : "1つ選んでください"}</button>
+    </div>
+  `;
+
+  bindOptionButtons(app);
 
   document.getElementById("survey-next").addEventListener("click", () => {
-    if (index < questions.length - 1) {
-      state.surveyIndex = index + 1;
-      render();
-      return;
-    }
-    const missing = firstUnanswered();
-    if (missing !== -1) {
-      state.surveyIndex = missing;
-      render();
-      return;
-    }
     const canOfferSkip = state.answers.q1 === "B" || state.answers.q1 === "C";
     // 「はじめて」の人は省略なし（前に選んだ省略も取り消す）
     if (!canOfferSkip) state.skippedIds = [];
+    state.phase = canOfferSkip ? "skip-choice" : "lesson";
+    state.lessonIndex = 0;
     state.screenIndex = 0;
-    if (state.returnToDiagnosis) {
-      state.returnToDiagnosis = false;
-      state.phase = "lesson";
-      state.lessonIndex = data.lessons.findIndex((l) => l.id === "diagnosis");
-    } else {
-      state.phase = canOfferSkip ? "skip-choice" : "lesson";
-      state.lessonIndex = 0;
-    }
     render();
   });
 }
@@ -197,7 +211,7 @@ function renderSkipChoice(app) {
       }).join("")}
     </div>
     <div class="nav-actions">
-      <button type="button" id="back-survey" class="btn btn-secondary">← アンケートに戻る</button>
+      <button type="button" id="back-survey" class="btn btn-secondary">← 最初の質問に戻る</button>
       <button type="button" id="start-lessons" class="btn btn-primary">学習をはじめる →</button>
     </div>
   `;
@@ -234,7 +248,8 @@ function renderLesson(app) {
     state.phase = "survey";
     return renderSurvey(app);
   }
-  const screen = lesson.screens[state.screenIndex];
+  const screens = screensOf(lesson);
+  const screen = screens[state.screenIndex];
   const keyPrefix = `${lesson.id}-${state.screenIndex}`;
   const lastScreen = isLastScreen();
 
@@ -315,59 +330,47 @@ function renderLesson(app) {
     `;
   }
 
-  if (screen.type === "services") {
-    bodyHtml += `<div class="service-grid">${data.services.map((s) => {
-      const open = !!state.openDetails[s.id];
-      return `
-        <article class="service-card">
-          <div class="service-head">
-            <strong>${s.name} <span class="muted">（${s.company}）</span></strong>
-            <span class="badge-free">${s.freeBadge}</span>
-          </div>
-          <p style="margin:8px 0;">${s.tagline}</p>
-          <button type="button" class="btn btn-secondary" data-detail="${s.id}">
-            ${open ? "料金を閉じる" : "もっとくわしく見る（料金）"}
-          </button>
-          ${open ? `<div class="detail-panel">${s.pricingDetail}</div>` : ""}
-        </article>
-      `;
-    }).join("")}</div>`;
+  if (screen.type === "ask") {
+    bodyHtml += optionButtons(screen.options, screen.qid);
   }
 
-  if (screen.type === "diagnosis" && firstUnanswered() !== -1) {
-    bodyHtml = `
-      <div class="hero-icon">${screen.icon || ""}</div>
-      <p class="lead">最初のアンケートに答えると、おすすめが出ます。</p>
-      <button type="button" id="go-survey" class="btn btn-primary">アンケートに答える</button>
-    `;
-  } else if (screen.type === "diagnosis") {
-    const ranked = scoreServices(state.answers);
-    const top = ranked[0];
-    const second = ranked[1];
+  if (screen.type === "diagnosis") {
+    const [top, ...others] = rankServices(state.answers);
     bodyHtml += `
       <div class="service-grid">
         <article class="service-card is-top">
-          <div class="service-head">
-            <strong style="font-size:1.25rem;">1位：${top.name}</strong>
-            <span class="badge-top">おすすめ</span>
-          </div>
-          <p style="margin:8px 0;">${top.reason}</p>
-          <span class="badge-free">${top.freeBadge}</span>
+          ${serviceCard(top, `
+            <div class="service-head">
+              <strong style="font-size:1.25rem;">${top.name} <span class="muted">（${top.company}）</span></strong>
+              <span class="badge-top">おすすめ</span>
+            </div>`, `<strong>${matchedAnswers(top.id)}を選んだあなたに。</strong><br>${top.reason}`)}
         </article>
-        ${second ? `<p class="muted">参考：次点候補は <strong>${second.name}</strong>（${second.tagline}）</p>` : ""}
+      </div>
+      <h3 class="others-title">ほかのAIも見てみる</h3>
+      <p class="muted">どれも無料で始められます。料金は2026年12月時点の目安なので、契約前に公式画面で確認してください。</p>
+      <div class="service-grid">
+        ${others.map((s) => `
+          <article class="service-card">
+            ${serviceCard(s, `<strong>${s.name} <span class="muted">（${s.company}）</span></strong>`, s.tagline)}
+          </article>
+        `).join("")}
       </div>
     `;
   }
 
+  const waiting = screen.type === "ask" && !state.answers[screen.qid];
+
   app.innerHTML = `
-    <span class="eyebrow">${lesson.title}（${state.screenIndex + 1} / ${lesson.screens.length}）</span>
+    <span class="eyebrow">${lesson.title}（${state.screenIndex + 1} / ${screens.length}）</span>
     <h2 class="card-title">${screen.heading}</h2>
     ${bodyHtml}
     <div class="nav-actions">
       <button type="button" id="prev-btn" class="btn btn-secondary">← もどる</button>
-      <button type="button" id="next-btn" class="btn btn-primary">${lastScreen ? "最初からやり直す ↺" : "つぎへ →"}</button>
+      <button type="button" id="next-btn" class="btn btn-primary" ${waiting ? "disabled" : ""}>${waiting ? "1つ選んでください" : lastScreen ? "最初からやり直す ↺" : "つぎへ →"}</button>
     </div>
   `;
+
+  bindOptionButtons(app);
 
   app.querySelectorAll("[data-qidx]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -412,13 +415,6 @@ function renderLesson(app) {
     render();
   });
 
-  document.getElementById("go-survey")?.addEventListener("click", () => {
-    state.phase = "survey";
-    state.surveyIndex = firstUnanswered();
-    state.returnToDiagnosis = true;
-    render();
-  });
-
   document.getElementById("copy-prompt-btn")?.addEventListener("click", (e) => {
     navigator.clipboard?.writeText(screen.copyText).then(() => {
       e.target.textContent = "コピーしました";
@@ -442,7 +438,7 @@ function renderLesson(app) {
       while (prev >= 0 && state.skippedIds.includes(data.lessons[prev].id)) prev -= 1;
       if (prev >= 0) {
         state.lessonIndex = prev;
-        state.screenIndex = data.lessons[prev].screens.length - 1;
+        state.screenIndex = screensOf(data.lessons[prev]).length - 1;
       } else {
         state.phase = "survey";
       }
@@ -453,7 +449,7 @@ function renderLesson(app) {
   document.getElementById("next-btn").addEventListener("click", () => {
     if (lastScreen) {
       Object.assign(state, initialState());
-    } else if (state.screenIndex < lesson.screens.length - 1) {
+    } else if (state.screenIndex < screens.length - 1) {
       state.screenIndex += 1;
     } else {
       let next = state.lessonIndex + 1;
@@ -477,7 +473,7 @@ function render() {
   else renderLesson(app);
 
   // 別の画面に移ったときだけ、ページの上から表示する
-  const screenKey = [state.phase, state.surveyIndex, state.lessonIndex, state.screenIndex].join("-");
+  const screenKey = [state.phase, state.lessonIndex, state.screenIndex].join("-");
   if (lastScreenKey !== null && lastScreenKey !== screenKey) window.scrollTo(0, 0);
   lastScreenKey = screenKey;
 }
