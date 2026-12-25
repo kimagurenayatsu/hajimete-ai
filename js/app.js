@@ -11,6 +11,7 @@ function initialState() {
     screenIndex: 0,
     checkedItems: {},
     quizAnswers: {},
+    gaveUp: {},
     openDetails: {}
   };
 }
@@ -299,7 +300,8 @@ function renderLesson(app) {
           `;
         }).join("")}
       </div>
-      <p class="redact-status ${allFound ? "is-complete" : ""}">${allFound ? "◎ 3つとも見つけました！" : `見つけた数：${doneSet.length} / ${screen.spots.length}`}</p>
+      <p class="redact-status ${allFound ? "is-complete" : ""}">${state.gaveUp[keyPrefix] ? "答えはこの3つです。知っておけば大丈夫！" : allFound ? "◎ 3つとも見つけました！" : `見つけた数：${doneSet.length} / ${screen.spots.length}`}</p>
+      ${allFound ? "" : `<div class="give-up"><button type="button" id="give-up-btn" class="btn btn-secondary">ギブアップして答えを見る</button></div>`}
       ${doneSet.length ? `<div class="feedback-box">${doneSet.map((idx) => `<div><strong>${screen.spots[idx].label}：</strong>${screen.spots[idx].note}</div>`).join("")}${allFound ? `<div><strong>${screen.explain}</strong></div>` : ""}</div>` : ""}
     `;
   }
@@ -400,6 +402,14 @@ function renderLesson(app) {
       state.checkedItems[keyPrefix] = [...curr, idx];
       render();
     });
+  });
+
+  document.getElementById("give-up-btn")?.addEventListener("click", () => {
+    const found = state.checkedItems[keyPrefix] || [];
+    const rest = screen.spots.map((_, idx) => idx).filter((idx) => !found.includes(idx));
+    state.checkedItems[keyPrefix] = [...found, ...rest];
+    state.gaveUp[keyPrefix] = true;
+    render();
   });
 
   document.getElementById("go-survey")?.addEventListener("click", () => {
