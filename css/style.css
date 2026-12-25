@@ -458,6 +458,11 @@ body {
 .photo-spot-1 { left: 52%; top: 63%; width: 28%; height: 29%; }
 .photo-spot-2 { left: 49%; top: 6%; width: 39%; height: 41%; }
 
+.give-up {
+  text-align: center;
+  margin-top: 12px;
+}
+
 .btn:disabled {
   background: var(--surface-soft);
   border-color: var(--border);
