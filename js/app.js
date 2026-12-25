@@ -203,6 +203,10 @@ function renderLesson(app) {
 
   let bodyHtml = `<div class="hero-icon">${screen.icon || ""}</div><p class="lead">${screen.body || ""}</p>`;
 
+  if (screen.hasImage) {
+    bodyHtml += `<div class="check-img-box"><img src="images/photo-check.png" alt="写真の写り込みチェック例"></div>`;
+  }
+
   if (screen.mantra) {
     bodyHtml += `<div class="mantra-box">合言葉：「${screen.mantra}」</div>`;
   }
@@ -224,9 +228,6 @@ function renderLesson(app) {
 
   if (screen.type === "checklist") {
     const doneSet = state.checkedItems[keyPrefix] || [];
-    if (screen.hasImage) {
-      bodyHtml += `<div class="check-img-box"><img src="images/photo-check.png" alt="写真の写り込みチェック例"></div>`;
-    }
     bodyHtml += `<div class="chip-grid">${screen.items.map((item, idx) => {
       const done = doneSet.includes(idx);
       return `<button type="button" class="chip-btn ${done ? "is-done" : ""}" data-cidx="${idx}">${done ? "✓ " : ""}${item}</button>`;
