@@ -490,3 +490,5 @@ body {
   width: 100%;
   margin-top: 8px;
 }
+
+.count-note { margin: 14px 4px 0; font-size: 0.8rem; line-height: 1.7; color: var(--muted, #5b6b70); }
