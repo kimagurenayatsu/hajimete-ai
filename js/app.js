@@ -22,7 +22,7 @@ let data = { lessons: [], services: [], survey: { questions: [] } };
 const USE_FIT = {
   A: { chatgpt: 10, gemini: 9 },
   B: { claude: 10, chatgpt: 7, gemini: 5 },
-  C: { copilot: 10, chatgpt: 5, gemini: 4 },
+  C: { chatgpt: 10, gemini: 9, copilot: 8 }, // Copilotが1位になるのは、Officeを使う人だけ
   D: { muse: 10, gemini: 6, chatgpt: 4 }
 };
 const TOOL_FIT = {
@@ -49,7 +49,7 @@ function matchedAnswers(id) {
     return ask.options.find((opt) => opt.value === state.answers[qid])?.short;
   };
   const picked = [];
-  if ((USE_FIT[state.answers.q2]?.[id] || 0) >= 9) picked.push(label("q2"));
+  if ((USE_FIT[state.answers.q2]?.[id] || 0) >= 8) picked.push(label("q2"));
   if ((TOOL_FIT[state.answers.q3]?.[id] || 0) >= 9) picked.push(label("q3"));
   return picked.map((text) => `「${text}」`).join("と");
 }
