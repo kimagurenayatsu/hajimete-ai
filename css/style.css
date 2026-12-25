@@ -258,6 +258,11 @@ body {
   gap: 8px;
 }
 
+.others-title {
+  margin: 28px 0 4px;
+  font-size: 1.15rem;
+}
+
 .badge-free {
   font-size: 0.78rem;
   background: #e6f6ef;

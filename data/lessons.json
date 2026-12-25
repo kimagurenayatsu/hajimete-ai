@@ -254,26 +254,81 @@
       "title": "そもそもAIって何？"
     },
     {
-      "id": "services",
-      "screens": [
-        {
-          "body": "まずは無料で十分！料金は2026年12月時点の目安なので、契約前に公式画面で確認してください。",
-          "heading": "5つのAIサービスをくらべる",
-          "icon": "🧭",
-          "type": "services"
-        }
-      ],
-      "skippable": true,
-      "title": "サービスの違い"
-    },
-    {
       "id": "diagnosis",
       "screens": [
         {
-          "body": "最初のアンケートから、あなたへのオススメを選びました！\n（AIは使わず、アンケートの回答だけで判定しています）",
-          "heading": "回答から見えた、おすすめAI",
+          "type": "ask",
+          "qid": "q2",
+          "icon": "💡",
+          "heading": "AIに、いちばん手伝ってほしいことは？",
+          "body": "学んだことを思い出しながら、選んでみてください。",
+          "options": [
+            {
+              "value": "A",
+              "label": "料理の献立、スマホの操作、調べものなど普段のちょっとしたこと",
+              "short": "普段のちょっとしたこと"
+            },
+            {
+              "value": "B",
+              "label": "日記や手紙の下書き、長い文章のまとめなど言葉や文章のこと",
+              "short": "言葉や文章のこと"
+            },
+            {
+              "value": "C",
+              "label": "仕事や趣味の資料づくり（WordやExcelなど）",
+              "short": "資料づくり"
+            },
+            {
+              "value": "D",
+              "label": "予定やメールの整理など、毎日の用事",
+              "short": "毎日の用事"
+            }
+          ]
+        },
+        {
+          "type": "ask",
+          "qid": "q3",
+          "icon": "📱",
+          "heading": "ふだん、よく使うものは？",
+          "options": [
+            {
+              "value": "A",
+              "label": "Googleのサービス（Gmail、Googleマップ、Googleフォトなど）",
+              "short": "Googleのサービス"
+            },
+            {
+              "value": "B",
+              "label": "パソコンのOffice（Word、Excelなど）",
+              "short": "パソコンのOffice"
+            },
+            {
+              "value": "C",
+              "label": "特に決まっていない・よくわからない",
+              "short": ""
+            }
+          ]
+        },
+        {
+          "type": "ask",
+          "qid": "priority",
+          "icon": "⚖️",
+          "heading": "AIを選ぶとき、いちばん大事にしたいのは？",
+          "options": [
+            {
+              "value": "use",
+              "label": "手伝ってほしいことが得意"
+            },
+            {
+              "value": "tool",
+              "label": "いつも使っているものと相性がいい"
+            }
+          ]
+        },
+        {
+          "type": "diagnosis",
           "icon": "✨",
-          "type": "diagnosis"
+          "heading": "あなたへのおすすめAI",
+          "body": "まずは無料で試してみましょう！（AIは使わず、選んだ答えだけで判定しています）"
         }
       ],
       "skippable": false,
@@ -299,69 +354,7 @@
             "value": "C"
           }
         ],
-        "title": "Q1. AIをさわったことはありますか？"
-      },
-      {
-        "id": "q2",
-        "options": [
-          {
-            "label": "料理の献立、スマホの操作、調べものなど普段のちょっとしたこと",
-            "value": "A"
-          },
-          {
-            "label": "日記や手紙の下書き、長い文章のまとめなど言葉や文章のこと",
-            "value": "B"
-          },
-          {
-            "label": "仕事や趣味の資料づくり（WordやExcelなど）",
-            "value": "C"
-          },
-          {
-            "label": "予定やメールの整理など、毎日の用事",
-            "value": "D"
-          }
-        ],
-        "title": "Q2. いちばん「助けてほしい」ことはどれ？"
-      },
-      {
-        "id": "q3",
-        "options": [
-          {
-            "label": "Googleのサービスをよく使う（Gmail、Googleマップ、Googleフォトなど）",
-            "value": "A"
-          },
-          {
-            "label": "パソコンのOfficeをよく使う（Word、Excelなど）",
-            "value": "B"
-          },
-          {
-            "label": "スマホが中心（GoogleやOfficeはあまり意識して使っていない）",
-            "value": "C"
-          },
-          {
-            "label": "特に決まっていない／いろいろな画面で見たい",
-            "value": "D"
-          }
-        ],
-        "title": "Q3. ふだん、いちばんよく使う道具やサービスは？"
-      },
-      {
-        "id": "q4",
-        "options": [
-          {
-            "label": "まずは無料で試してみたい",
-            "value": "A"
-          },
-          {
-            "label": "便利なら月1,000円前後までは払ってもいい",
-            "value": "B"
-          },
-          {
-            "label": "しっかり使うなら月2,000〜3,000円くらいでもOK",
-            "value": "C"
-          }
-        ],
-        "title": "Q4. お金のかけ方について、今の気持ちは？"
+        "title": "AIをさわったことはありますか？"
       }
     ]
   }
