@@ -1,15 +1,21 @@
 const STORAGE_KEY = "hajimete_ai_state_v1";
 
-const state = {
-  phase: "survey", // "survey" | "skip-choice" | "lesson"
-  answers: { q1: null, q2: null, q3: null, q4: null },
-  skippedIds: [],
-  lessonIndex: 0,
-  screenIndex: 0,
-  checkedItems: {},
-  quizAnswers: {},
-  openDetails: {}
-};
+function initialState() {
+  return {
+    phase: "survey", // "survey" | "skip-choice" | "lesson"
+    answers: { q1: null, q2: null, q3: null, q4: null },
+    surveyIndex: 0,
+    returnToDiagnosis: false,
+    skippedIds: [],
+    lessonIndex: 0,
+    screenIndex: 0,
+    checkedItems: {},
+    quizAnswers: {},
+    openDetails: {}
+  };
+}
+
+const state = initialState();
 
 let data = { lessons: [], services: [], survey: { questions: [] } };
 
@@ -61,6 +67,10 @@ function restoreState() {
   } catch (_) {}
 }
 
+function firstUnanswered() {
+  return data.survey.questions.findIndex((q) => !state.answers[q.id]);
+}
+
 function isLastScreen() {
   const lesson = data.lessons[state.lessonIndex];
   if (!lesson) return false;
@@ -84,12 +94,16 @@ function renderNav() {
     btn.disabled = skipped;
     btn.addEventListener("click", () => {
       state.phase = "lesson";
+      state.returnToDiagnosis = false;
       state.lessonIndex = idx;
       state.screenIndex = 0;
       render();
     });
     nav.appendChild(btn);
   });
+  // 今のテーマが見える位置まで一覧を動かす
+  const active = nav.querySelector(".is-active");
+  if (active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 }
 
 function renderProgress() {
@@ -104,26 +118,24 @@ function renderProgress() {
 
 function renderSurvey(app) {
   const questions = data.survey.questions;
+  const index = Math.min(state.surveyIndex, questions.length - 1);
+  const q = questions[index];
+  const answered = !!state.answers[q.id];
   app.innerHTML = `
-    <span class="eyebrow">最初のアンケート（約1分）</span>
-    <h2 class="card-title">あなたに合う進め方とAIを見つけます</h2>
-    <p class="lead">4つの質問にタップで答えてください。</p>
-    ${questions.map((q) => `
-      <section style="margin-bottom:20px;">
-        <h3 style="margin:0 0 8px;font-size:1.05rem;">${q.title}</h3>
-        <div class="option-list">
-          ${q.options.map((opt) => `
-            <button type="button" class="option-btn ${state.answers[q.id] === opt.value ? "is-selected" : ""}"
-              data-qid="${q.id}" data-val="${opt.value}">
-              ${opt.value}：${opt.label}
-            </button>
-          `).join("")}
-        </div>
-      </section>
-    `).join("")}
+    <span class="eyebrow">最初のアンケート（${index + 1} / ${questions.length}）</span>
+    ${index === 0 ? `<p class="lead">あなたに合う進め方とAIを見つけます。4つの質問にタップで答えてください。</p>` : ""}
+    <h2 class="card-title">${q.title}</h2>
+    <div class="option-list">
+      ${q.options.map((opt) => `
+        <button type="button" class="option-btn ${state.answers[q.id] === opt.value ? "is-selected" : ""}"
+          data-qid="${q.id}" data-val="${opt.value}">
+          ${opt.value}：${opt.label}
+        </button>
+      `).join("")}
+    </div>
     <div class="nav-actions">
-      <span></span>
-      <button type="button" id="survey-next" class="btn btn-primary">次へ進む →</button>
+      ${index > 0 ? `<button type="button" id="survey-prev" class="btn btn-secondary">← もどる</button>` : "<span></span>"}
+      <button type="button" id="survey-next" class="btn btn-primary" ${answered ? "" : "disabled"}>${answered ? "次へ進む →" : "1つ選んでください"}</button>
     </div>
   `;
 
@@ -134,11 +146,35 @@ function renderSurvey(app) {
     });
   });
 
+  document.getElementById("survey-prev")?.addEventListener("click", () => {
+    state.surveyIndex = index - 1;
+    render();
+  });
+
   document.getElementById("survey-next").addEventListener("click", () => {
+    if (index < questions.length - 1) {
+      state.surveyIndex = index + 1;
+      render();
+      return;
+    }
+    const missing = firstUnanswered();
+    if (missing !== -1) {
+      state.surveyIndex = missing;
+      render();
+      return;
+    }
     const canOfferSkip = state.answers.q1 === "B" || state.answers.q1 === "C";
-    state.phase = canOfferSkip ? "skip-choice" : "lesson";
-    state.lessonIndex = 0;
+    // 「はじめて」の人は省略なし（前に選んだ省略も取り消す）
+    if (!canOfferSkip) state.skippedIds = [];
     state.screenIndex = 0;
+    if (state.returnToDiagnosis) {
+      state.returnToDiagnosis = false;
+      state.phase = "lesson";
+      state.lessonIndex = data.lessons.findIndex((l) => l.id === "diagnosis");
+    } else {
+      state.phase = canOfferSkip ? "skip-choice" : "lesson";
+      state.lessonIndex = 0;
+    }
     render();
   });
 }
@@ -203,15 +239,11 @@ function renderLesson(app) {
 
   let bodyHtml = `<div class="hero-icon">${screen.icon || ""}</div><p class="lead">${screen.body || ""}</p>`;
 
-  if (screen.hasImage) {
-    bodyHtml += `<div class="check-img-box"><img src="images/photo-check.png" alt="写真の写り込みチェック例"></div>`;
-  }
-
   if (screen.mantra) {
     bodyHtml += `<div class="mantra-box">合言葉：「${screen.mantra}」</div>`;
   }
   // クイズ画面では回答後に解説を出すため、回答前の二重表示を防ぐ
-  if (screen.explain && screen.type !== "quiz") {
+  if (screen.explain && screen.type !== "quiz" && screen.type !== "photo-tap") {
     bodyHtml += `<div class="feedback-box">${screen.explain}</div>`;
   }
 
@@ -253,6 +285,25 @@ function renderLesson(app) {
     `;
   }
 
+  if (screen.type === "photo-tap") {
+    const doneSet = state.checkedItems[keyPrefix] || [];
+    const allFound = doneSet.length >= screen.spots.length;
+    bodyHtml += `
+      <div class="photo-tap">
+        <img src="images/photo-check-plain.webp" width="1014" height="586" alt="食卓の写真。惣菜のパック、封筒、窓の外の景色が写っている">
+        ${screen.spots.map((spot, idx) => {
+          const found = doneSet.includes(idx);
+          return `
+            ${found ? `<img class="photo-answer photo-answer-${idx}" src="images/photo-check.webp" alt="">` : ""}
+            <button type="button" class="photo-spot photo-spot-${idx}" data-sidx="${idx}" aria-pressed="${found}" aria-label="${found ? `見つけた：${spot.label}` : `写真の中の場所 ${idx + 1}`}"></button>
+          `;
+        }).join("")}
+      </div>
+      <p class="redact-status ${allFound ? "is-complete" : ""}">${allFound ? "◎ 3つとも見つけました！" : `見つけた数：${doneSet.length} / ${screen.spots.length}`}</p>
+      ${doneSet.length ? `<div class="feedback-box">${doneSet.map((idx) => `<div><strong>${screen.spots[idx].label}：</strong>${screen.spots[idx].note}</div>`).join("")}${allFound ? `<div><strong>${screen.explain}</strong></div>` : ""}</div>` : ""}
+    `;
+  }
+
   if (screen.type === "prompt-copy") {
     bodyHtml += `
       <div class="prompt-box">
@@ -281,7 +332,13 @@ function renderLesson(app) {
     }).join("")}</div>`;
   }
 
-  if (screen.type === "diagnosis") {
+  if (screen.type === "diagnosis" && firstUnanswered() !== -1) {
+    bodyHtml = `
+      <div class="hero-icon">${screen.icon || ""}</div>
+      <p class="lead">最初のアンケートに答えると、おすすめが出ます。</p>
+      <button type="button" id="go-survey" class="btn btn-primary">アンケートに答える</button>
+    `;
+  } else if (screen.type === "diagnosis") {
     const ranked = scoreServices(state.answers);
     const top = ranked[0];
     const second = ranked[1];
@@ -335,6 +392,23 @@ function renderLesson(app) {
     });
   });
 
+  app.querySelectorAll("[data-sidx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.sidx);
+      const curr = state.checkedItems[keyPrefix] || [];
+      if (curr.includes(idx)) return;
+      state.checkedItems[keyPrefix] = [...curr, idx];
+      render();
+    });
+  });
+
+  document.getElementById("go-survey")?.addEventListener("click", () => {
+    state.phase = "survey";
+    state.surveyIndex = firstUnanswered();
+    state.returnToDiagnosis = true;
+    render();
+  });
+
   document.getElementById("copy-prompt-btn")?.addEventListener("click", (e) => {
     navigator.clipboard?.writeText(screen.copyText).then(() => {
       e.target.textContent = "コピーしました";
@@ -368,9 +442,7 @@ function renderLesson(app) {
 
   document.getElementById("next-btn").addEventListener("click", () => {
     if (lastScreen) {
-      state.phase = "survey";
-      state.lessonIndex = 0;
-      state.screenIndex = 0;
+      Object.assign(state, initialState());
     } else if (state.screenIndex < lesson.screens.length - 1) {
       state.screenIndex += 1;
     } else {

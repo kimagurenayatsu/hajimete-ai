@@ -418,15 +418,49 @@ body {
   font-weight: 700;
 }
 
-/* 写り込みチェック用画像スタイル */
-.check-img-box {
-  text-align: center;
+/* 写り込みを探す写真 */
+.photo-tap {
+  position: relative;
   margin: 12px 0;
-}
-
-.check-img-box img {
-  max-width: 100%;
-  height: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.photo-tap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 見つけた所だけ、印つきの画像を重ねて見せる */
+.photo-tap .photo-answer {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.photo-answer-0 { clip-path: polygon(8.5% 39%, 40% 39%, 40% 51.5%, 48% 57%, 48% 83%, 29% 83%, 29% 56%, 8.5% 52%); }
+.photo-answer-1 { clip-path: polygon(60% 49%, 95% 49%, 95% 62.5%, 76% 62.5%, 76% 92%, 57% 92%, 57% 64%, 60% 62%); }
+.photo-answer-2 { clip-path: polygon(16.5% 10%, 51.3% 10%, 69% 9%, 69% 40%, 51% 40%, 51% 27%, 16.5% 23.5%); }
+
+.photo-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.photo-spot-0 { left: 18%; top: 55%; width: 34%; height: 34%; }
+.photo-spot-1 { left: 52%; top: 63%; width: 28%; height: 29%; }
+.photo-spot-2 { left: 49%; top: 6%; width: 39%; height: 41%; }
+
+.btn:disabled {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: default;
 }
