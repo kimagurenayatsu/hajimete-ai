@@ -400,9 +400,9 @@ body {
 }
 
 .redact-target.is-hidden {
-  border: 1px solid #1f2d33;
-  background: #1f2d33;
-  color: #1f2d33;
+  border: 1px solid #2b4c56;
+  background: #2b4c56;
+  color: #ffffff;
   user-select: none;
 }
 
