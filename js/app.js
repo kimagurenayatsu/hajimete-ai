@@ -455,6 +455,8 @@ function renderLesson(app) {
   });
 }
 
+let lastScreenKey = null;
+
 function render() {
   encodeStateToUrl();
   renderNav();
@@ -463,6 +465,11 @@ function render() {
   if (state.phase === "survey") renderSurvey(app);
   else if (state.phase === "skip-choice") renderSkipChoice(app);
   else renderLesson(app);
+
+  // 別の画面に移ったときだけ、ページの上から表示する
+  const screenKey = [state.phase, state.surveyIndex, state.lessonIndex, state.screenIndex].join("-");
+  if (lastScreenKey !== null && lastScreenKey !== screenKey) window.scrollTo(0, 0);
+  lastScreenKey = screenKey;
 }
 
 document.getElementById("copy-url-btn").addEventListener("click", () => {
