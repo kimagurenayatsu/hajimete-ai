@@ -243,11 +243,11 @@ function renderLesson(app) {
         ${(screen.segments || []).map((seg) => {
           if (seg.redactId === undefined) return seg.text;
           const hidden = doneSet.includes(seg.redactId);
-          return `<button type="button" class="redact-target ${hidden ? "is-hidden" : ""}" data-ridx="${seg.redactId}" aria-pressed="${hidden}">${hidden ? (seg.mask || "████") : seg.text}</button>`;
+          return `<button type="button" class="redact-target ${hidden ? "is-hidden" : ""}" data-ridx="${seg.redactId}" aria-pressed="${hidden}">${hidden ? (seg.label || "████") : seg.text}</button>`;
         }).join("")}
       </div>
       <p class="redact-status ${allHidden ? "is-complete" : ""}">
-        ${allHidden ? "◎ 3箇所すべて隠せました！このままなら安心して相談できます。" : `隠した数：${doneSet.length} / ${totalTargets}`}
+        ${allHidden ? "◎ 3箇所すべて伏字にできました！相談内容だけ残せば安心して送れます。" : `隠した数：${doneSet.length} / ${totalTargets}`}
       </p>
     `;
   }
