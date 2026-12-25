@@ -147,6 +147,28 @@ function restoreState() {
   state.screenIndex = Math.min(state.screenIndex, screensOf(data.lessons[state.lessonIndex]).length - 1);
 }
 
+// 紹介用の文。今開いているアドレス（回答の記録や計測の目印が入る）は使わない
+const SHARE_TEXT = "AIがはじめてでも、クイズで安全な使い方を学べたよ！\nhttps://kimagurenayatsu.github.io/hajimete-ai/\n#はじめてのAI";
+
+async function shareSite() {
+  const status = document.getElementById("share-status");
+  status.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share({ text: SHARE_TEXT });
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return; // 共有をやめただけなので何もしない
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(SHARE_TEXT);
+    status.textContent = "紹介文をコピーしました。SNSやメッセージに貼ってください。";
+  } catch (_) {
+    status.textContent = "共有できませんでした。";
+  }
+}
+
 function isLastScreen() {
   const lesson = data.lessons[state.lessonIndex];
   if (!lesson) return false;
@@ -399,6 +421,12 @@ function renderLesson(app) {
           </article>
         `).join("")}
       </div>
+      <section class="share-box">
+        <h3 class="others-title">このサイトを紹介する</h3>
+        <p class="muted">あなたの回答や診断の結果は入りません。</p>
+        <button type="button" id="share-btn" class="btn btn-secondary">家族や友だちに紹介する</button>
+        <p id="share-status" class="muted" role="status"></p>
+      </section>
     `;
   }
 
@@ -465,6 +493,8 @@ function renderLesson(app) {
       setTimeout(() => { e.target.textContent = "コピー"; }, 1800);
     }).catch(() => {});
   });
+
+  document.getElementById("share-btn")?.addEventListener("click", shareSite);
 
   app.querySelectorAll("[data-detail]").forEach((btn) => {
     btn.addEventListener("click", () => {

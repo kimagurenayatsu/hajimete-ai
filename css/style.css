@@ -319,6 +319,17 @@ body {
   margin-top: 24px;
 }
 
+/* せまい画面でも「もどる」が2行に割れないようにする */
+#prev-btn,
+#next-btn {
+  padding-inline: clamp(8px, 3.4vw, 20px);
+}
+
+#prev-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .btn {
   padding: 12px 20px;
   border-radius: 12px;
@@ -473,4 +484,9 @@ body {
   border-color: var(--border);
   color: var(--muted);
   cursor: default;
+}
+
+.share-box .btn {
+  width: 100%;
+  margin-top: 8px;
 }
