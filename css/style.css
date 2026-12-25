@@ -492,3 +492,9 @@ body {
 }
 
 .count-note { margin: 14px 4px 0; font-size: 0.8rem; line-height: 1.7; color: var(--muted, #5b6b70); }
+
+/* AI道具箱（ほかのアプリの入口）へのリンク */
+.to-box { text-align: center; margin: 10px 0 0; }
+.to-box a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 700; }
+.to-box a::before { content: ""; flex: none; width: 30px; height: 27px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M13 9V3h14v6' fill='none' stroke='%232b3032' stroke-width='3.5'/%3E%3Crect x='2' y='9' width='36' height='25' rx='3' fill='%231f6a56'/%3E%3Crect x='7' y='15' width='26' height='13' rx='1.5' fill='%2334393c'/%3E%3Cpath d='M10 21.5h9' stroke='%23e8622c' stroke-width='5'/%3E%3Cpath d='M19 21.5h11' stroke='%23c9d0d6' stroke-width='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.to-box a { color: #0b6668; }
