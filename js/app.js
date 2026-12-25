@@ -1,5 +1,43 @@
 const STORAGE_KEY = "hajimete_ai_state_v1";
 
+// アクセス計測（GoatCounter / Cookieなし）
+// 再開用URL（?s=...）には回答の記録が入るため、配布のcount.jsは使わず、
+// ページ名・来た元のサイト・Xなどの目印（ref、campaign）だけを送る
+const COUNT_URL = "https://kimagurenayatsu.goatcounter.com/count";
+const TRACK_PARAMS = ["ref", "campaign"];
+const countedEvents = new Set();
+
+function sendCount(params) {
+  try {
+    if (window.location.hostname !== "kimagurenayatsu.github.io") return;
+    if (navigator.webdriver) return;
+    const url = new URL(COUNT_URL);
+    Object.entries(params).forEach(([key, value]) => { if (value) url.searchParams.set(key, value); });
+    url.searchParams.set("rnd", Math.random().toString(36).slice(2));
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = url.toString();
+  } catch (_) {} // 計測できなくても、そのまま学べるようにする
+}
+
+function countVisit() {
+  const now = new URLSearchParams(window.location.search);
+  const tags = new URLSearchParams();
+  TRACK_PARAMS.forEach((key) => { if (now.get(key)) tags.set(key, now.get(key)); });
+  let from = "";
+  try {
+    const ref = new URL(document.referrer);
+    if (ref.origin !== window.location.origin) from = ref.origin + ref.pathname;
+  } catch (_) {}
+  sendCount({ p: "/hajimete-ai", t: "はじめてのAI", r: from, q: tags.toString() ? "?" + tags : "" });
+}
+
+function countEvent(name, title) {
+  if (countedEvents.has(name)) return;
+  countedEvents.add(name);
+  sendCount({ p: name, t: title, e: "true" });
+}
+
 function initialState() {
   return {
     phase: "survey", // "survey" | "skip-choice" | "lesson"
@@ -79,6 +117,7 @@ function encodeStateToUrl() {
   state.lessonId = data.lessons[state.lessonIndex]?.id;
   const compact = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
   const url = new URL(window.location.href);
+  TRACK_PARAMS.forEach((key) => url.searchParams.delete(key)); // 再開用URLに計測の目印を残さない
   url.searchParams.set("s", compact);
   window.history.replaceState({}, "", url.toString());
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -479,7 +518,13 @@ function render() {
 
   // 別の画面に移ったときだけ、ページの上から表示する
   const screenKey = [state.phase, state.lessonIndex, state.screenIndex].join("-");
-  if (lastScreenKey !== null && lastScreenKey !== screenKey) window.scrollTo(0, 0);
+  if (lastScreenKey !== null && lastScreenKey !== screenKey) {
+    window.scrollTo(0, 0);
+    if (state.phase === "lesson") {
+      countEvent("hajimete-start", "はじめてのAI：テーマを学び始めた");
+      if (isLastScreen()) countEvent("hajimete-finish", "はじめてのAI：最後まで進んだ");
+    }
+  }
   lastScreenKey = screenKey;
 }
 
@@ -525,4 +570,5 @@ async function init() {
   }
 }
 
+countVisit();
 init();
