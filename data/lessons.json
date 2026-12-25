@@ -1,6 +1,36 @@
 {
   "lessons": [
     {
+      "id": "what-is-ai",
+      "screens": [
+        {
+          "body": "たくさんの文章や写真から「次に来そうな言葉」を予測して答えます。検索がページを探すのに対し、AIは案やまとめを作ります。",
+          "heading": "言葉で相談できる、ものしりな相棒",
+          "icon": "💬",
+          "mantra": "AIは、かしこい相談相手。決めるのは、いつも自分。",
+          "type": "info"
+        },
+        {
+          "explain": "アイデア出しや言い換えは大得意。現実の買い物や最終判断は人の役目です。",
+          "heading": "今のAIがいちばん得意なのは？",
+          "icon": "🍳",
+          "options": [
+            {
+              "correct": true,
+              "label": "夕飯の献立や文章のたたき台を作る"
+            },
+            {
+              "correct": false,
+              "label": "スーパーへ買い出しに行く"
+            }
+          ],
+          "type": "quiz"
+        }
+      ],
+      "skippable": true,
+      "title": "そもそもAIって何？"
+    },
+    {
       "id": "safety-1",
       "screens": [
         {
@@ -222,36 +252,6 @@
       ],
       "skippable": false,
       "title": "AIと著作権"
-    },
-    {
-      "id": "what-is-ai",
-      "screens": [
-        {
-          "body": "たくさんの文章や写真から「次に来そうな言葉」を予測して答えます。検索がページを探すのに対し、AIは案やまとめを作ります。",
-          "heading": "言葉で相談できる、ものしりな相棒",
-          "icon": "💬",
-          "mantra": "AIは、かしこい相談相手。決めるのは、いつも自分。",
-          "type": "info"
-        },
-        {
-          "explain": "アイデア出しや言い換えは大得意。現実の買い物や最終判断は人の役目です。",
-          "heading": "今のAIがいちばん得意なのは？",
-          "icon": "🍳",
-          "options": [
-            {
-              "correct": true,
-              "label": "夕飯の献立や文章のたたき台を作る"
-            },
-            {
-              "correct": false,
-              "label": "スーパーへ買い出しに行く"
-            }
-          ],
-          "type": "quiz"
-        }
-      ],
-      "skippable": true,
-      "title": "そもそもAIって何？"
     },
     {
       "id": "diagnosis",
